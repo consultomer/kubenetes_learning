@@ -207,7 +207,7 @@ env:
   - name: APP_VERSION
     value: "{{ .Values.image.tag | default .Chart.AppVersion }}"
   - name: SELF_SERVICE_URL
-    value: "http://{{ include \"kube-learning.fullname\" . }}"
+    value: "http://{{ include \"kube-learning.fullname\" . }}:{{ .Values.service.port }}"
   - name: RATE_LIMIT_REQUESTS
     value: "8"
   - name: RATE_LIMIT_WINDOW_SECONDS

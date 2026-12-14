@@ -17,7 +17,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from kubernetes import client, config
 from kubernetes.config.config_exception import ConfigException
-from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
+from prometheus_client import CONTENT_TYPE_LATEST, Gauge, Histogram, generate_latest
+from prometheus_client import Counter as PrometheusCounter
 
 
 APP_DIRECTORY = Path(__file__).resolve().parent
@@ -72,7 +73,7 @@ rate_limiter = SlidingWindowRateLimiter(
     window_seconds=settings.rate_limit_window_seconds,
 )
 
-REQUEST_COUNT = Counter(
+REQUEST_COUNT = PrometheusCounter(
     "http_requests_total",
     "Total HTTP requests handled by this replica.",
     ["method", "path", "status"],

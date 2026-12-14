@@ -57,7 +57,7 @@ TCP `30080` from your browser.
 
 ### 1. Observe Service load balancing
 
-The dashboard calls `http://kube-learning` (its own in-cluster Service) multiple
+The dashboard calls `http://kube-learning:8000` (its own in-cluster Service) multiple
 times with fresh HTTP connections. Each result identifies the Pod and Node that
 served it. You should see multiple Pod names after several runs.
 
