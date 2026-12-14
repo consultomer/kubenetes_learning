@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes Learning Lab | Omer Abdul Rehman</title>
+<meta name="description" content="A small app that runs in a cluster and shows you the cluster: which Pod answered, which Node it is on, and what a Service does with your requests.">
+<link rel="canonical" href="https://consultomer.github.io/kubenetes_learning/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kubernetes Learning Lab">
+<meta property="og:description" content="A small app that runs in a cluster and shows you the cluster: which Pod answered, which Node it is on, and what a Service does with your requests.">
+<meta property="og:url" content="https://consultomer.github.io/kubenetes_learning/">
+<meta property="og:image" content="https://consultomer.github.io/kubenetes_learning/screenshot.webp">
+<link rel="icon" type="image/svg+xml" href="https://consultomer.github.io/assets/icons/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="https://consultomer.github.io/" aria-label="Omer Abdul Rehman, home">OAR</a>
+  <nav aria-label="Site"><a href="https://consultomer.github.io/#projects">All projects</a><a href="https://github.com/consultomer/kubenetes_learning">GitHub</a></nav>
+</div></header>
+<main>
+<div class="hero"><div class="wrap">
+  <h1>Kubernetes Learning Lab</h1>
+  <p class="lede">A small app that runs in a cluster and shows you the cluster: which Pod answered, which Node it is on, and what a Service does with your requests.</p>
+  <p class="stack">FastAPI, Kubernetes, Helm, Prometheus, Cloudflare Tunnel</p>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/consultomer/kubenetes_learning">View source</a>
+    <a class="btn" href="https://github.com/consultomer/kubenetes_learning/blob/main/README.md">Read the docs</a>
+  </div>
+<figure class="visual"><img src="screenshot.webp" width="1280" height="845" alt="Kubernetes Learning Lab dashboard with identity cards and two experiments"><figcaption>Running on a laptop in local demo mode. Inside a cluster, the cards show the real Pod, Node and counts.</figcaption></figure>
+</div></div>
+<section><div class="wrap">
+<h2>Two experiments</h2>
+<ul class="list">
+  <li><h3>Service load balancing</h3><p>The app calls its own Service over fresh connections and reports which Pod and Node answered each one.</p></li>
+  <li><h3>Rate limiting per replica</h3><p>Each Pod allows 8 requests per 30 seconds and keeps the count in its own memory. Reach another replica and you get a new allowance, which is why real limits belong in a shared store or gateway.</p></li>
+</ul>
+</div></section>
+<section><div class="wrap">
+<h2>How it is deployed</h2>
+<ul class="list">
+  <li><h3>Helm chart</h3><p>Three replicas, spread across nodes where possible, with liveness and readiness probes and resource limits.</p></li>
+  <li><h3>Read-only access</h3><p>The ServiceAccount can list Pods, Services, Nodes and Namespaces. It cannot read Secrets or change anything.</p></li>
+  <li><h3>Locked-down container</h3><p>Runs as a non-root user with all Linux capabilities dropped and privilege escalation off.</p></li>
+  <li><h3>Metrics</h3><p>Request counts and latency at <code>/metrics</code>, with a PodMonitor for Prometheus.</p></li>
+  <li><h3>Public access</h3><p>Manifests for a Cloudflare Tunnel, so no inbound port has to be opened.</p></li>
+</ul>
+</div></section>
+<section><div class="wrap">
+<h2>Run it</h2>
+<p>On your machine, without a cluster:</p>
+<pre tabindex="0"><code>git clone https://github.com/consultomer/kubenetes_learning.git
+cd kubenetes_learning
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload</code></pre>
+<p>In a cluster:</p>
+<pre tabindex="0"><code>helm upgrade --install kube-learning ./kube-learning \
+  --namespace kube-learning --create-namespace
+kubectl -n kube-learning port-forward svc/kube-learning 8000:8000
+
+<span class="c"># See what the app is allowed to do</span>
+kubectl auth can-i get secrets \
+  --as=system:serviceaccount:kube-learning:kube-learning</code></pre>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Built by <a href="https://consultomer.github.io/">Omer Abdul Rehman</a></span><span><a href="https://github.com/consultomer/kubenetes_learning/issues">Report an issue</a></span></div></footer>
+</body>
+</html>
